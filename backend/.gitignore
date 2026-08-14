@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+storage/audio/**/*.wav
+storage/audio/**/*.webm
+storage/audio/**/*.visemes.json
+storage/accent_coach.db
+.pytest_cache/
+*.log

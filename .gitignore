@@ -1,0 +1,37 @@
+# --- Personal data: never commit your own recordings/scores, or voice
+# reference clips used for VibeVoice cloning (real voice audio) ---
+backend/storage/
+backend/assets/voices/*.wav
+
+# --- Python ---
+backend/venv/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+
+# --- Node ---
+frontend/node_modules/
+frontend/dist/
+
+# --- Env files (real ones may contain machine-specific paths; .env.example is committed instead) ---
+backend/.env
+frontend/.env
+
+# --- Bundled third-party binaries: large, and better fetched fresh from their
+# own official source than committed here. License files for both are kept
+# in git (backend/tools/PIPER_LICENSE.md, backend/tools/RHUBARB_LICENSE.md) -
+# only the binaries/models/resource data themselves are excluded. See the
+# README's Setup section for exact download links. ---
+backend/tools/piper/
+backend/tools/rhubarb.exe
+backend/tools/res/
+backend/assets/piper-voices/*.onnx
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- This tool's own session data - not project content ---
+.claude/

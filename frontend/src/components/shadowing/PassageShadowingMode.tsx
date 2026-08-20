@@ -9,6 +9,7 @@ import { useShadowingPolling } from "../../hooks/useShadowingPolling";
 import { fetchReferenceAudio, getReferenceData, uploadShadowingAttempt } from "../../api/shadowing";
 import { randomPromptSentence } from "../../lib/promptSentences";
 import { formatElapsed } from "../../lib/format";
+import { acousticStressPositions } from "../../lib/stress";
 import type { ReferenceData } from "../../api/types";
 
 /**
@@ -208,7 +209,10 @@ export function PassageShadowingMode() {
 
       <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Passage</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            Passage — <span className="font-bold text-slate-700">bold</span> words have a real
+            pitch peak, <span className="text-slate-400">small</span> ones don't
+          </p>
           <button
             type="button"
             onClick={newPassage}
@@ -222,6 +226,11 @@ export function PassageShadowingMode() {
           <StressedPassage
             text={passage}
             referenceWords={referenceData?.words}
+            stressedPositions={acousticStressPositions(
+              referenceData?.words,
+              referenceData?.profile.pitch_contour,
+              referenceData?.profile.duration
+            )}
             currentTime={refCurrentTime}
             isLive={refIsPlaying || hasPlayedOnce}
           />

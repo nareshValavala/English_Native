@@ -3,26 +3,35 @@ import type { ReferenceWordTiming } from "../../api/types";
 
 interface StressedPassageProps {
   text: string;
-  /** Reference word timestamps (from the Piper reading) + the live playback
-   * position, if currently playing - together these drive a moving
-   * highlight over whichever word is being said right now, karaoke-style.
-   * Omit either to show static stress marking only, no live cue. */
+  /** Reference word timestamps (from the Piper reading) - drives both the
+   * bold/small stress marking (paired with stressedPositions) and the live
+   * "current word" highlight while playing. */
   referenceWords?: ReferenceWordTiming[];
+  /** Per-word real acoustic stress (lib/stress.ts's acousticStressPositions,
+   * from actual pitch peaks) - same length/order as referenceWords. Omit to
+   * render all words at equal weight (e.g. before the reference has loaded). */
+  stressedPositions?: boolean[];
   currentTime?: number;
   isLive?: boolean;
 }
 
 /**
- * Renders the passage in plain, neutral text - no bold/small stress
- * guessing (that heuristic doesn't always match what Piper's audio actually
- * does acoustically; see LiveReferenceGraph, the real pitch trace, for
- * genuine stress). When `isLive` and timing data are given, still
- * highlights whichever word the reference audio is saying *right now*, so
- * you can follow along in real time while listening/shadowing, the same
- * way caption-highlighting works in karaoke apps - that part is just
- * position-tracking, not a stress claim, so it stays reliable.
+ * Renders the passage with content stressed by real acoustic data: bold
+ * for words with a genuine pitch peak, small/light for the rest - not the
+ * old function-word/content-word text guess, which sometimes didn't match
+ * what Piper's audio actually emphasized (see lib/stress.ts's
+ * acousticStressPositions doc comment). When `isLive` and timing data are
+ * given, also highlights whichever word the reference audio is saying
+ * *right now*, layered on top of the bold/small marking, so you can follow
+ * along in real time while listening/shadowing.
  */
-export function StressedPassage({ text, referenceWords, currentTime, isLive }: StressedPassageProps) {
+export function StressedPassage({
+  text,
+  referenceWords,
+  stressedPositions,
+  currentTime,
+  isLive,
+}: StressedPassageProps) {
   const tokens = classifyStress(text);
 
   // Index of the last reference word whose start has been reached by
@@ -50,10 +59,13 @@ export function StressedPassage({ text, referenceWords, currentTime, isLive }: S
         if (!t.isWord) return <span key={i}>{t.token}</span>;
         wordPosition += 1;
         const isActive = activeWordPosition >= 0 && wordPosition === activeWordPosition;
+        const isStressed = stressedPositions?.[wordPosition] ?? false;
         return (
           <span
             key={i}
-            className={`rounded text-slate-800 transition-colors ${isActive ? "bg-indigo-200" : ""}`}
+            className={`rounded transition-colors ${isActive ? "bg-indigo-200" : ""} ${
+              isStressed ? "font-bold text-slate-900" : "text-sm text-slate-400"
+            }`}
           >
             {t.token}
           </span>

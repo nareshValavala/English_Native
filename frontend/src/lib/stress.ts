@@ -74,6 +74,43 @@ export function wordAtTime<T extends { word: string; start: number; end: number 
   return current;
 }
 
+/**
+ * Real, acoustically-derived stress: for each reference word, take its peak
+ * pitch (Hz) within its own [start, end) window from the actual pitch
+ * contour, then mark it stressed if that peak is above the passage's own
+ * mean peak. This replaces the old function-word/content-word text guess
+ * (see classifyStress below, no longer used for the bold/small marking) -
+ * that guess sometimes didn't match what Piper's audio actually emphasized;
+ * this is the same real signal the pitch chart and live word-follow already
+ * use, just aggregated per word instead of shown as a raw curve. A pitch
+ * peak is one real correlate of stress (duration and loudness matter too,
+ * neither of which is exposed to the frontend yet), so treat this as a
+ * reasonable proxy grounded in real acoustic data, not a perfect stress
+ * detector.
+ */
+export function acousticStressPositions(
+  words: { start: number; end: number }[] | undefined,
+  pitchContour: { t: number; hz: number }[] | undefined,
+  duration: number | undefined
+): boolean[] {
+  if (!words || !pitchContour || !duration) return [];
+
+  const peakHzPerWord = words.map((w) => {
+    let peak = 0;
+    for (const p of pitchContour) {
+      const time = p.t * duration;
+      if (time >= w.start && time < w.end && p.hz > peak) peak = p.hz;
+    }
+    return peak;
+  });
+
+  const withSignal = peakHzPerWord.filter((v) => v > 0);
+  if (withSignal.length === 0) return words.map(() => false);
+  const mean = withSignal.reduce((a, b) => a + b, 0) / withSignal.length;
+
+  return peakHzPerWord.map((v) => v > mean);
+}
+
 /** Splits `text` into word/non-word tokens (mirrors AnnotatedPassage's
  * tokenizer) and classifies each word token as stressed or not. */
 export function classifyStress(text: string): { token: string; isWord: boolean; stressed: boolean }[] {

@@ -8,6 +8,7 @@ import { ProgressPage } from "./pages/ProgressPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { SoundsPage } from "./pages/SoundsPage";
 import { LessonsPage } from "./pages/LessonsPage";
+import { ShadowingPage } from "./pages/ShadowingPage";
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
         <Route path="/practice" element={<PracticePage />} />
         <Route path="/sounds" element={<SoundsPage />} />
         <Route path="/lessons" element={<LessonsPage />} />
+        <Route path="/shadowing" element={<ShadowingPage />} />
         <Route path="/progress" element={<ProgressPage />} />
         <Route path="/profile" element={<ProfilePage />} />
       </Routes>

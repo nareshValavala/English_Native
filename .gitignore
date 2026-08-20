@@ -2,6 +2,8 @@
 # reference clips used for VibeVoice cloning (real voice audio) ---
 backend/storage/
 backend/assets/voices/*.wav
+/Recording.m4a
+/Recording.wav
 
 # --- Python ---
 backend/venv/

@@ -138,19 +138,26 @@ def _synthesize_vibevoice(text: str, reference_wav: Path) -> Path:
     return out_path
 
 
-def synthesize_piper(text: str) -> Path:
+def synthesize_piper(text: str, length_scale: float = 1.0) -> Path:
     """Public entry point for callers that specifically need Piper (not
     whichever engine `synthesize()` happens to pick) - e.g.
     `app/services/phoneme_isolation.py`, which needs a guaranteed-correct
     real-word pronunciation to extract a single phoneme's audio from, and
-    doesn't want a VibeVoice-specific artifact in that source clip."""
-    return _synthesize_piper(text)
+    doesn't want a VibeVoice-specific artifact in that source clip.
+
+    `length_scale` is Piper's own phoneme-duration multiplier (1.0 = the
+    model's default pace; higher = slower). Piper's default reads noticeably
+    faster than natural conversational American English - fine for a quick
+    "hear this word" click, but too rushed to actually shadow, so
+    `app/services/shadowing.py` passes a higher value for its reference
+    audio specifically. Left at 1.0 everywhere else (unchanged behavior)."""
+    return _synthesize_piper(text, length_scale)
 
 
-def _synthesize_piper(text: str) -> Path:
+def _synthesize_piper(text: str, length_scale: float = 1.0) -> Path:
     settings = get_settings()
 
-    out_path = _cache_path("piper", f"{text}|{settings.piper_voice_model}")
+    out_path = _cache_path("piper", f"{text}|{settings.piper_voice_model}|{length_scale}")
     if out_path.exists():
         return out_path
 
@@ -161,7 +168,13 @@ def _synthesize_piper(text: str) -> Path:
 
     try:
         result = subprocess.run(
-            [str(settings.piper_exe), "-m", str(settings.piper_voice_model_path), "-f", str(out_path)],
+            [
+                str(settings.piper_exe),
+                "-m", str(settings.piper_voice_model_path),
+                "-f", str(out_path),
+                "--length_scale", str(length_scale),
+                "--sentence_silence", "0.35",
+            ],
             input=text,
             capture_output=True,
             text=True,

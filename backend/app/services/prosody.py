@@ -136,6 +136,65 @@ def _count_peaks(times, values) -> int:
     return count
 
 
+def extract_profile(audio_path: str) -> dict:
+    """Raw prosody measurements for charting/comparison (shadowing feature),
+    as opposed to `analyze()`'s pass/fail issue dicts. Both a reference clip
+    (Piper reading a passage) and a user's shadow attempt run through this
+    same function so their outputs are directly comparable.
+
+    Returns:
+        {
+          "duration": float,
+          "pitch_contour": [{"t": float 0-1 (normalized), "hz": float}, ...],
+          "syllable_times": [float 0-1, ...] (normalized nucleus positions),
+          "npvi": float | None,
+          "syllable_rate": float,  # syllables/sec
+        }
+
+    Time is normalized to [0, 1] (fraction of the clip's own duration) since
+    a reference and a shadow attempt are essentially never the same exact
+    length - comparing by position-in-utterance is meaningful, comparing by
+    raw seconds isn't.
+    """
+    import parselmouth
+
+    sound = parselmouth.Sound(audio_path)
+    duration = sound.get_total_duration()
+    if not duration or duration <= 0:
+        return {"duration": 0.0, "pitch_contour": [], "syllable_times": [], "npvi": None, "syllable_rate": 0.0}
+
+    pitch = sound.to_pitch()
+    pitch_times = pitch.xs()
+    f0_values = pitch.selected_array["frequency"]
+
+    pitch_contour = [
+        {"t": round(float(t) / duration, 4), "hz": round(float(hz), 1)}
+        for t, hz in zip(pitch_times, f0_values)
+        if hz > 0
+    ]
+
+    intensity = sound.to_intensity()
+    intensity_times = intensity.xs()
+    intensity_values = intensity.values[0]
+    nuclei_times = _detect_syllable_nuclei(intensity_times, intensity_values)
+    syllable_times = [round(t / duration, 4) for t in nuclei_times]
+
+    npvi = None
+    if len(nuclei_times) >= 3:
+        durations = [nuclei_times[i + 1] - nuclei_times[i] for i in range(len(nuclei_times) - 1)]
+        npvi = _npvi(durations)
+
+    syllable_rate = len(nuclei_times) / duration if duration else 0.0
+
+    return {
+        "duration": round(duration, 3),
+        "pitch_contour": pitch_contour,
+        "syllable_times": syllable_times,
+        "npvi": round(npvi, 1) if npvi is not None else None,
+        "syllable_rate": round(syllable_rate, 2),
+    }
+
+
 def analyze(audio_path: str, word_timestamps: list[dict] | None = None) -> list[dict]:
     """Returns a list of issue dicts (same shape as `phoneme/gop.py`'s
     output, but `word=None` for all of these - recording-level, not

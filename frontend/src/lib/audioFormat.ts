@@ -21,6 +21,29 @@ export function pickSupportedMimeType(): string {
   return "";
 }
 
+/** Same idea as pickSupportedMimeType(), but for video+audio capture
+ * (shadowing's recorded attempt). */
+export function pickSupportedVideoMimeType(): string {
+  const candidates = [
+    "video/webm;codecs=vp9,opus",
+    "video/webm;codecs=vp8,opus",
+    "video/webm",
+    "video/mp4",
+  ];
+
+  if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) {
+    return "";
+  }
+
+  for (const candidate of candidates) {
+    if (MediaRecorder.isTypeSupported(candidate)) {
+      return candidate;
+    }
+  }
+
+  return "";
+}
+
 /** Best-effort file extension to pair with a MediaRecorder mimeType. */
 export function extensionForMimeType(mimeType: string): string {
   if (mimeType.includes("webm")) return "webm";

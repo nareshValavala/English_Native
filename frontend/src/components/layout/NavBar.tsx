@@ -4,6 +4,7 @@ const links = [
   { to: "/", label: "Record", end: true },
   { to: "/history", label: "History" },
   { to: "/lessons", label: "Lessons" },
+  { to: "/shadowing", label: "Shadowing" },
   { to: "/practice", label: "Practice" },
   { to: "/sounds", label: "Sounds" },
   { to: "/progress", label: "Progress" },

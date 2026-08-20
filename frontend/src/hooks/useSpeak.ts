@@ -28,6 +28,7 @@ export function useSpeak() {
   const [isLoading, setIsLoading] = useState(false);
   const [currentViseme, setCurrentViseme] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
@@ -78,15 +79,14 @@ export function useSpeak() {
       setCurrentViseme(null);
       setIsPlaying(false);
     };
-    if (cues.length) {
-      const onTimeUpdate = () => {
-        if (audioRef.current !== audio) return;
-        setCurrentViseme(cueAt(cues, audio.currentTime)?.value ?? "X");
-      };
-      audio.addEventListener("timeupdate", onTimeUpdate);
-    } else {
-      setCurrentViseme(null);
-    }
+    setCurrentTime(0);
+    const onTimeUpdate = () => {
+      if (audioRef.current !== audio) return;
+      setCurrentTime(audio.currentTime);
+      if (cues.length) setCurrentViseme(cueAt(cues, audio.currentTime)?.value ?? "X");
+    };
+    audio.addEventListener("timeupdate", onTimeUpdate);
+    if (!cues.length) setCurrentViseme(null);
     audio.addEventListener("ended", onStopped);
     audio.addEventListener("pause", onStopped);
 
@@ -154,5 +154,5 @@ export function useSpeak() {
   // case neither path exists.
   const isSupported = true;
 
-  return { speak, speakIsolated, isSupported, isLoading, currentViseme, isPlaying };
+  return { speak, speakIsolated, isSupported, isLoading, currentViseme, isPlaying, currentTime };
 }

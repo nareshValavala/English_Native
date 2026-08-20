@@ -6,7 +6,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.config import BACKEND_DIR, get_settings
 from app.database import init_db
-from app.routers import health, lessons, practice, profile, progress, recordings, sounds, tts
+from app.routers import health, lessons, practice, profile, progress, recordings, shadowing, sounds, tts
 
 settings = get_settings()
 app = FastAPI(title="Personal American Accent Coach")
@@ -33,6 +33,7 @@ app.include_router(profile.router, prefix="/api")
 app.include_router(sounds.router, prefix="/api")
 app.include_router(lessons.router, prefix="/api")
 app.include_router(tts.router, prefix="/api")
+app.include_router(shadowing.router, prefix="/api")
 
 # Static sagittal-section reference diagrams for the Sounds page (see
 # backend/assets/sagittal/ATTRIBUTION.md) - read-only reference images, not

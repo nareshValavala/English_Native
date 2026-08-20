@@ -147,3 +147,38 @@ export interface AccentProfile {
   weaknesses: string[];
   practice_words: PracticeWordEntry[];
 }
+
+/** Mirrors backend/app/services/prosody.py's extract_profile() output. */
+export interface ProsodyProfile {
+  duration: number;
+  pitch_contour: { t: number; hz: number }[];
+  syllable_times: number[];
+  npvi: number | null;
+  syllable_rate: number;
+}
+
+export interface ReferenceWordTiming {
+  word: string;
+  start: number;
+  end: number;
+}
+
+export interface ReferenceData {
+  profile: ProsodyProfile;
+  words: ReferenceWordTiming[];
+}
+
+export interface ShadowingAttemptCreateResponse {
+  id: number;
+  status: string;
+}
+
+export interface ShadowingAttemptDetail {
+  id: number;
+  created_at: string;
+  passage_text: string;
+  status: string;
+  error_message: string | null;
+  reference_profile: ProsodyProfile;
+  user_profile: ProsodyProfile | null;
+}

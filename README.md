@@ -6,28 +6,27 @@ A local-first speech-coaching app: record a passage, get pronunciation, rhythm, 
 
 Most accent-training apps either bill by the minute or run your voice through a cloud model you have no visibility into. This project takes the opposite approach on purpose: it's built as a personal tool, not a product, so every design choice favors privacy and cost over polish. The actual scoring works the way dedicated pronunciation-assessment research tools do — comparing the phonemes you produced against the phonemes you were expected to produce — rather than asking a general-purpose chat model to "listen" to audio and describe what it heard.
 
+## Demo video
+
+[![Watch the demo](docs/screenshots/shadowing-duet-results.png)](docs/demo.mp4)
+
+A ~80s walkthrough — record a passage, the Sounds reference, and the guided Shadowing feature (live pitch chart + real acoustic stress marking, then the Duet comparison). Click the image above or open [`docs/demo.mp4`](docs/demo.mp4) directly. Silent, with a music bed — no narration.
+
 ## Screenshots
 
-*Coming soon.* Suggested shots, sized to drop straight in:
-
-| File | Shows |
+| Record | Sounds reference |
 |---|---|
-| `docs/screenshots/feedback-dashboard.png` | The color-coded annotated passage + ranked issue list |
-| `docs/screenshots/sounds-page.png` | The IPA chart + sagittal vocal-tract diagram |
-| `docs/screenshots/lessons-page.png` | A lesson expanded, mid-streak |
-| `docs/screenshots/progress-page.png` | The weekly score chart |
+| ![Record page](docs/screenshots/record-page.png) | ![Sounds page](docs/screenshots/sounds-page-detail.png) |
 
-Once added to `docs/screenshots/` (PNG/JPG, ~1200px wide is plenty), replace this section with:
-
-```markdown
-| Feedback Dashboard | Sounds reference |
+| Shadowing — Active Listen | Shadowing — Duet results |
 |---|---|
-| ![Feedback Dashboard](docs/screenshots/feedback-dashboard.png) | ![Sounds page](docs/screenshots/sounds-page.png) |
+| ![Shadowing Active Listen pass](docs/screenshots/shadowing-active-listen.png) | ![Shadowing Duet results](docs/screenshots/shadowing-duet-results.png) |
 
 | Lessons | Progress |
 |---|---|
 | ![Lessons page](docs/screenshots/lessons-page.png) | ![Progress page](docs/screenshots/progress-page.png) |
-```
+
+*Not yet captured: the Feedback Dashboard (color-coded annotated passage + ranked issue list) — the single highest-value shot still missing. More screens (History, Practice, Profile, Shadow-a-Video mode, the full Sounds table) are in `docs/screenshots/`.*
 
 ## How it works
 
@@ -45,6 +44,7 @@ An optional local **Ollama** instance can rephrase feedback into more natural-so
 - **Lessons page** — a full walk-through of every tracked sound, in either a fixed pedagogical order or "my weaknesses first" (built from your own recording history). Every lesson is open to drill freely; a 3-in-a-row streak marks it mastered, and — when a drill doesn't pass — the exact issue that tripped the pass/fail check is shown inline, not just a pass/fail message.
 - **Listen everywhere** — every prompt, practice sentence, and example word has a 🔊 button, backed by **Piper TTS** by default (loads and synthesizes in under a second, so "Listen" always works with zero setup). If a local **VibeVoice** server happens to be running (a separate project, not included), it's used automatically instead for a more expressive, reference-voice-conditioned voice.
 - **Animated mouth diagram** — whenever synthesized audio plays on the Sounds page, **Rhubarb Lip Sync** analyzes it and the mouth diagram animates through the real timestamped viseme sequence instead of sitting static.
+- **Shadowing** — a guided "Role-Play" method (Active Listen → Under-Talk → Duet) against a passage read by Piper at a natural, non-rushed pace: a live pitch chart draws in real time and words are bolded by *real* acoustic stress (actual pitch peaks from the audio, not a text heuristic), so you can see and hear which syllables should be punched vs. swallowed. The Duet pass records you speaking along and compares your pitch contour against the reference. A second mode lets you shadow a real YouTube speaker or your own camera footage directly.
 
 ## Tech stack
 
@@ -101,9 +101,9 @@ If you ever recreate the backend venv and see an error like `Blocked import of .
 ## Project status
 
 - **Backend**: fully built — recording upload, WAV conversion, transcription, local phoneme + prosody analysis, practice generator, progress tracking, accent profile, lesson mastery tracking, storage retention (auto-prunes to the most recent 20 recordings), a full-reset endpoint, TTS (Piper + optional VibeVoice) with viseme generation, and phoneme-isolation clipping for the Sounds page.
-- **Frontend**: fully built — Record (prompted/custom/free-talk, with a growing randomized prompt pool), Feedback Dashboard (color-coded annotated passage with "hear mine vs. hear it correctly" per flagged word), History, Lessons (fully open, streak-gated mastery), Practice, Sounds (visual charts + animated/crossfading diagrams), Progress, and Profile (including a full data-reset option).
+- **Frontend**: fully built — Record (prompted/custom/free-talk, with a growing randomized prompt pool), Feedback Dashboard (color-coded annotated passage with "hear mine vs. hear it correctly" per flagged word), History, Lessons (fully open, streak-gated mastery), Practice, Sounds (visual charts + animated/crossfading diagrams), Shadowing (guided passage practice with a live pitch chart and real acoustic stress marking, plus a video-shadowing mode), Progress, and Profile (including a full data-reset option).
 - **Not yet tuned**: `backend/app/services/phoneme/phone_map.py` (the Indian-English-specific phoneme substitution rules) and `backend/app/services/prosody.py` (rhythm/pitch reference ranges) are a documented first pass grounded in general accent-linguistics knowledge, not calibrated against a large sample of real recordings yet. This is expected and by design, not a bug — the intended next step is recording a batch of real sentences and tuning both files against the results.
-- **Deferred (not built)**: shadowing practice with a visual pitch/rhythm overlay, minimal-pair drills, IPA breakdown display, and video/mannerism analysis.
+- **Deferred (not built)**: minimal-pair drills, IPA breakdown display, and video/mannerism analysis.
 
 ## Third-party tools & citations
 

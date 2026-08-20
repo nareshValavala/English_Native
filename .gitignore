@@ -37,3 +37,10 @@ Thumbs.db
 
 # --- This tool's own session data - not project content ---
 .claude/
+
+# --- Demo-video source material: raw screenshot captures and the HyperFrames
+# authoring project used to build docs/demo.mp4. The finished deliverables
+# (docs/demo.mp4 + docs/screenshots/) are committed; these working files
+# aren't. ---
+/screenshots/
+/videos/
